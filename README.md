@@ -1,13 +1,11 @@
-                          ** LSA Service Booking & Payment Management System **
+                             LSA Service Booking & Payment Management System 
 
 A production-oriented backend application for managing Learning Support Assistant (LSA) services, parent booking requests, LSA availability, and payment processing.
 This project is developed using Python, Django, Django REST Framework, and MySQL. It focuses on RESTful API development, secure authentication, database integrity, booking validation, query optimization, payment webhook handling, automated testing, and maintainable backend architecture.
 
-                                   ** 📌 Project Overview **
+                                      📌 Project Overview 
 
-The LSA Service Booking & Payment Management System is a backend platform designed to support a digital service that connects parents with Learning Support Assistants (LSAs).
-
-The system manages the complete service booking workflow, including:
+The LSA Service Booking & Payment Management System is a backend platform designed to support a digital service that connects parents with Learning Support Assistants (LSAs). The system manages the complete service booking workflow, including:
 
 - User authentication
 - Parent management
@@ -21,13 +19,11 @@ The system manages the complete service booking workflow, including:
 - Booking status updates
 - Database management
 - Automated testing
-
 The application provides RESTful APIs that allow frontend applications or API clients to communicate with the backend efficiently.
 
-                                       **  🎯 Project Objective **
+                                         🎯 Project Objective 
 
 The main objective of this project is to build a reliable and production-oriented backend for an LSA service booking platform.
-
 The project focuses on:
 
 - Clean and modular backend architecture
@@ -43,9 +39,7 @@ The project focuses on:
 - Error handling
 - Maintainable and scalable code
 
----
-
-                                            **✨ Key Features**
+                                            ✨ Key Features
 
 🔐 Authentication
 
@@ -149,7 +143,7 @@ The project includes automated tests covering:
 | Visual Studio Code | Development environment |
 
 
-🏗️ System Architecture
+                                            🏗️ System Architecture
 
 The application follows Django's MVT architecture and uses Django REST Framework for RESTful API development.
 
@@ -185,7 +179,7 @@ The major backend components are:
 - Validation
 - Testing
 
-                                       **🧩 Django MVT Architecture**
+                                       🧩 Django MVT Architecture
 
 Django follows the Model-View-Template architecture.
 
@@ -194,10 +188,9 @@ View: Views handle API requests, business logic, validation, and responses.
 Template: Templates are responsible for presentation when required. For REST APIs, JSON responses are primarily used instead of traditional HTML rendering.
 Django REST Framework extends the architecture with serializers, API views, authentication, permissions, and request/response handling.
 
-                                          **🗄️ Database Design**
+                                          🗄️ Database Design
 
 The application uses a relational MySQL database.
-
 The major entities are:
 
 - Parent
@@ -225,7 +218,7 @@ Logical relationship:
 
 The database is designed to maintain clear relationships between users, LSAs, bookings, and payments.
 
-                                   **📊 Main Entities**
+📊 Main Entities
 Parent: Represents the parent/user who creates a booking request.
 
 Typical attributes include:
@@ -407,7 +400,7 @@ The complete booking workflow is:
           Confirm Booking   Update Status
 
 
-# ⚡ N+1 Query Problem
+                                            ⚡ N+1 Query Problem
 
 The N+1 query problem occurs when an application performs one query to retrieve a collection of objects and then performs additional queries for each related object.
 
@@ -452,7 +445,7 @@ Example:
 Using these techniques helps reduce the number of database queries and improves API performance.
 
 
-# 🔐 Security
+                                            🔐 Security
 
 The application follows secure backend development practices.
 
@@ -471,7 +464,7 @@ Security features include:
 Sensitive values such as passwords, secret keys, and API credentials should never be committed to GitHub.
 
 
-# 🌱 Environment Variables
+                                       🌱 Environment Variables
 
 Sensitive configuration should be stored in environment variables.
 
@@ -490,7 +483,7 @@ Example `.env` configuration:
 The `.env` file should be included in `.gitignore`.
 
 
-# 📁 Project Structure
+                                          📁 Project Structure
 
 The project follows a standard Django structure.
 
@@ -904,7 +897,7 @@ Potential future improvements include:
 - Booking history and reports
 - Advanced analytics
 
-# 🎯 Project Outcomes
+                                                 🎯 Project Outcomes
 
 This project demonstrates practical experience in:
 
