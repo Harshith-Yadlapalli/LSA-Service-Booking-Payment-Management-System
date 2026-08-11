@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>LSA Service Booking - User Signup</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #1f1f1f;
+            color: white;
+            font-family: Arial, sans-serif;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .signup-container {
+            width: 100%;
+            max-width: 410px;
+            background: #111;
+            padding: 40px;
+            border-radius: 14px;
+            box-sizing: border-box;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.4);
+        }
+
+        .title {
+            text-align: center;
+            color: #ffd34d;
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #ccc;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 13px;
+            box-sizing: border-box;
+
+            background: #222;
+            color: white;
+
+            border: 1px solid #444;
+            border-radius: 6px;
+
+            font-size: 15px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #4f9bc0;
+        }
+
+        .signup-button {
+            width: 100%;
+            padding: 13px;
+
+            background: #4f9bc0;
+            color: white;
+
+            border: none;
+            border-radius: 6px;
+
+            font-size: 16px;
+            font-weight: bold;
+
+            cursor: pointer;
+        }
+
+        .signup-button:hover {
+            background: #4389ab;
+        }
+
+        .signup-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 18px;
+            display: none;
+        }
+
+        .error-message {
+            background: #4a1616;
+            color: #ff8a8a;
+        }
+
+        .success-message {
+            background: #163d25;
+            color: #8affaa;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #aaa;
+        }
+
+        .login-link a {
+            color: #4f9bc0;
+            text-decoration: none;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="signup-container">
+
+        <div class="title">
+            LSA Service Booking
+        </div>
+
+        <div class="subtitle">
+            Create User Account
+        </div>
+
+        <h2>User Signup</h2>
+
+        <div
+            id="errorMessage"
+            class="message error-message">
+        </div>
+
+        <div
+            id="successMessage"
+            class="message success-message">
+        </div>
+
+        <form id="signupForm">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="username">
+                    Username
+                </label>
+
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    placeholder="Enter username"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="name">
+                    Full Name
+                </label>
+
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    placeholder="Enter your full name"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="email">
+                    Email
+                </label>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Enter email"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="phone">
+                    Phone Number
+                </label>
+
+                <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    placeholder="Enter phone number"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">
+                    Password
+                </label>
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter password"
+                    minlength="6"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="confirm_password">
+                    Confirm Password
+                </label>
+
+                <input
+                    type="password"
+                    id="confirm_password"
+                    name="confirm_password"
+                    placeholder="Confirm password"
+                    minlength="6"
+                    required
+                >
+            </div>
+
+            <button
+                type="submit"
+                id="signupButton"
+                class="signup-button">
+                Create User Account
+            </button>
+
+        </form>
+
+        <div class="login-link">
+            Already have an account?
+            <a href="/login/">
+                Login
+            </a>
+        </div>
+
+    </div>
+
+<script>
+
+const signupForm =
+    document.getElementById("signupForm");
+
+const signupButton =
+    document.getElementById("signupButton");
+
+const errorMessage =
+    document.getElementById("errorMessage");
+
+const successMessage =
+    document.getElementById("successMessage");
+
+
+function showError(message) {
+
+    errorMessage.textContent = message;
+
+    errorMessage.style.display = "block";
+
+    successMessage.style.display = "none";
+}
+
+
+function showSuccess(message) {
+
+    successMessage.textContent = message;
+
+    successMessage.style.display = "block";
+
+    errorMessage.style.display = "none";
+}
+
+
+signupForm.addEventListener(
+    "submit",
+    async function(event) {
+
+        event.preventDefault();
+
+        errorMessage.style.display = "none";
+        successMessage.style.display = "none";
+
+        const username =
+            document
+                .getElementById("username")
+                .value
+                .trim();
+
+        const email =
+            document
+                .getElementById("email")
+                .value
+                .trim();
+
+        const password =
+            document
+                .getElementById("password")
+                .value;
+
+        const phone =
+            document
+                .getElementById("phone")
+                .value.trim();
+
+        const name =
+            document
+                .getElementById("name")
+                .value.trim();
+
+        const confirmPassword =
+            document
+                .getElementById("confirm_password")
+                .value;
+
+
+        if (!username) {
+
+            showError(
+                "Username is required."
+            );
+
+            return;
+        }
+
+
+        if (!email) {
+
+            showError(
+                "Email is required."
+            );
+
+            return;
+        }
+
+        if (!phone) {
+
+            showError(
+                "Phone number is required."
+            );
+
+            return;
+        }
+
+
+        if (!password) {
+
+            showError(
+                "Password is required."
+            );
+
+            return;
+        }
+
+
+        if (password.length < 6) {
+
+            showError(
+                "Password must contain at least 6 characters."
+            );
+
+            return;
+        }
+
+
+        if (!confirmPassword) {
+
+            showError(
+                "Please confirm your password."
+            );
+
+            return;
+        }
+
+
+        if (password !== confirmPassword) {
+
+            showError(
+                "Passwords do not match."
+            );
+
+            return;
+        }
+
+
+        signupButton.disabled = true;
+
+        signupButton.textContent =
+            "Creating Account...";
+
+
+        try {
+
+            /*
+             * IMPORTANT:
+             * This MUST match urls.py
+             *
+             * urls.py:
+             * path("api/signup/", views.signup_view)
+             */
+
+            const response =
+                await fetch(
+                    "/api/signup/",
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type":
+                                "application/json",
+
+                            "X-CSRFToken":
+                                getCSRFToken(),
+                        },
+
+                        credentials:
+                            "same-origin",
+
+                        body:
+                            JSON.stringify({
+                                username:
+                                    username,
+
+                                name:
+                                    name,
+
+                                email:
+                                    email,
+
+                                phone:
+                                    phone,
+
+                                password:
+                                    password,
+
+                                confirm_password:
+                                    confirmPassword
+                            })
+                    }
+                );
+
+
+            /*
+             * Read response safely.
+             * This prevents the:
+             *
+             * Unexpected token '<'
+             *
+             * error when Django returns HTML.
+             */
+
+            const contentType =
+                response.headers.get(
+                    "content-type"
+                ) || "";
+
+
+            let data = {};
+
+            if (
+                contentType.includes(
+                    "application/json"
+                )
+            ) {
+
+                data =
+                    await response.json();
+
+            } else {
+
+                const text =
+                    await response.text();
+
+                console.error(
+                    "Non-JSON response:",
+                    text
+                );
+
+                throw new Error(
+                    "Server returned an invalid response. Check the signup API URL."
+                );
+            }
+
+
+            /*
+             * Handle backend errors
+             */
+
+            if (!response.ok) {
+
+                showError(
+                    data.error ||
+                    data.detail ||
+                    "Unable to create account."
+                );
+
+                return;
+            }
+
+
+            /*
+             * Signup successful
+             */
+
+            showSuccess(
+                data.message ||
+                "User account created successfully."
+            );
+
+
+            signupForm.reset();
+
+
+            /*
+             * Go to login page
+             */
+
+            setTimeout(
+                function() {
+
+                    window.location.href =
+                        "/login/";
+
+                },
+                1200
+            );
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "Signup error:",
+                error
+            );
+
+            showError(
+                error.message ||
+                "Unable to connect to server."
+            );
+
+        }
+
+        finally {
+
+            signupButton.disabled =
+                false;
+
+            signupButton.textContent =
+                "Create User Account";
+
+        }
+
+    }
+);
+
+function getCSRFToken() {
+    const csrfInput = document.querySelector(
+        '[name="csrfmiddlewaretoken"]'
+    );
+
+    if (csrfInput) {
+        return csrfInput.value;
+    }
+
+    const cookies = document.cookie.split(";");
+
+    for (let cookie of cookies) {
+        cookie = cookie.trim();
+
+        if (cookie.startsWith("csrftoken=")) {
+            return decodeURIComponent(
+                cookie.substring("csrftoken=".length)
+            );
+        }
+    }
+
+    return "";
+}
+
+</script>
+
+</body>
+</html>

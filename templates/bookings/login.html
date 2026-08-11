@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>LSA Service Booking - Login</title>
+
+    <link
+        rel="stylesheet"
+        href="/static/css/style.css"
+    >
+
+    <style>
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #1f1f1f;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 430px;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: #111;
+            border: 1px solid #292929;
+            border-radius: 14px;
+            padding: 38px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.4);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-header h1 {
+            color: #ffd34d;
+            margin: 0 0 12px;
+            font-size: 30px;
+        }
+
+        .login-header p {
+            color: #aaa;
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        .login-card h2 {
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .login-type {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .login-type button {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #444;
+            border-radius: 7px;
+            background: #222;
+            color: #bbb;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .login-type button.active {
+            background: #4f9bc0;
+            border-color: #4f9bc0;
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: white;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .form-group input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px;
+            background: #222;
+            border: 1px solid #444;
+            border-radius: 6px;
+            color: white;
+            font-size: 15px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #4f9bc0;
+        }
+
+        .login-button {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 7px;
+            background: #4f9bc0;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .login-button:hover {
+            background: #4389ab;
+        }
+
+        .login-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .error-message {
+            background: #4a1616;
+            color: #ff8a8a;
+            padding: 12px 15px;
+            border-radius: 7px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .success-message {
+            background: #123f2a;
+            color: #4ade80;
+            padding: 12px 15px;
+            border-radius: 7px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .login-mode {
+            text-align: center;
+            color: #888;
+            font-size: 13px;
+            margin-top: 20px;
+        }
+
+        .admin-info {
+            display: none;
+            background: #1d1d1d;
+            border: 1px solid #333;
+            color: #aaa;
+            padding: 14px;
+            border-radius: 7px;
+            margin-bottom: 20px;
+            text-align: center;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="login-container">
+
+    <div class="login-card">
+
+        <div class="login-header">
+
+            <h1>
+                LSA Service Booking
+            </h1>
+
+            <p>
+                Learning Support Assistant
+                Service Management
+            </p>
+
+        </div>
+
+
+        <h2>
+            Login
+        </h2>
+
+
+        <div class="login-type">
+
+            <button
+                type="button"
+                id="userButton"
+                class="active"
+                onclick="selectLoginType('user')"
+            >
+                User Login
+            </button>
+
+            <button
+                type="button"
+                id="adminButton"
+                onclick="selectLoginType('admin')"
+            >
+                Admin Login
+            </button>
+
+        </div>
+
+
+        <div
+            id="errorMessage"
+            class="error-message"
+        ></div>
+
+
+        <div
+            id="successMessage"
+            class="success-message"
+        ></div>
+
+
+        <div
+            id="adminInfo"
+            class="admin-info"
+        >
+            Enter your Django administrator credentials.
+        </div>
+
+
+        <form id="loginForm">
+
+            {% csrf_token %}
+
+            <div class="form-group">
+
+                <label for="username">
+                    Username
+                </label>
+
+                <input
+                    type="text"
+                    id="username"
+                    placeholder="Enter your username"
+                    autocomplete="username"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="password">
+                    Password
+                </label>
+
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+
+            </div>
+
+
+            <button
+                type="submit"
+                class="login-button"
+                id="loginButton"
+            >
+                Login as User
+            </button>
+
+        </form>
+        <div class="signup-section">
+
+    <div class="signup-title">
+        Don't have an account?
+    </div>
+
+    <div class="signup-buttons">
+
+        <a
+            href="/signup/"
+            class="signup-button"
+        >
+            User Signup
+        </a>
+
+        <a
+            href="/admin-signup/"
+            class="signup-button"
+        >
+            Admin Signup
+        </a>
+
+    </div>
+
+</div>
+
+        <div
+            class="login-mode"
+            id="loginMode"
+        >
+            User access
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+let loginType = "user";
+
+
+function getCSRFToken() {
+
+    const csrfInput =
+        document.querySelector(
+            '[name="csrfmiddlewaretoken"]'
+        );
+
+    if (csrfInput) {
+        return csrfInput.value;
+    }
+
+    const cookies =
+        document.cookie.split(";");
+
+    for (let cookie of cookies) {
+
+        cookie = cookie.trim();
+
+        if (
+            cookie.startsWith("csrftoken=")
+        ) {
+
+            return decodeURIComponent(
+                cookie.substring(
+                    "csrftoken=".length
+                )
+            );
+
+        }
+
+    }
+
+    return "";
+}
+
+
+function showError(message) {
+
+    const errorMessage =
+        document.getElementById(
+            "errorMessage"
+        );
+
+    const successMessage =
+        document.getElementById(
+            "successMessage"
+        );
+
+    successMessage.style.display =
+        "none";
+
+    errorMessage.textContent =
+        message;
+
+    errorMessage.style.display =
+        "block";
+}
+
+
+function showSuccess(message) {
+
+    const errorMessage =
+        document.getElementById(
+            "errorMessage"
+        );
+
+    const successMessage =
+        document.getElementById(
+            "successMessage"
+        );
+
+    errorMessage.style.display =
+        "none";
+
+    successMessage.textContent =
+        message;
+
+    successMessage.style.display =
+        "block";
+}
+
+
+function selectLoginType(type) {
+
+    loginType = type;
+
+    const userButton =
+        document.getElementById(
+            "userButton"
+        );
+
+    const adminButton =
+        document.getElementById(
+            "adminButton"
+        );
+
+    const loginButton =
+        document.getElementById(
+            "loginButton"
+        );
+
+    const loginMode =
+        document.getElementById(
+            "loginMode"
+        );
+
+    const adminInfo =
+        document.getElementById(
+            "adminInfo"
+        );
+
+
+    document.getElementById(
+        "errorMessage"
+    ).style.display = "none";
+
+
+    document.getElementById(
+        "successMessage"
+    ).style.display = "none";
+
+
+    if (type === "admin") {
+
+        userButton.classList.remove(
+            "active"
+        );
+
+        adminButton.classList.add(
+            "active"
+        );
+
+        loginButton.textContent =
+            "Login as Admin";
+
+        loginMode.textContent =
+            "Administrator access";
+
+        adminInfo.style.display =
+            "block";
+
+    } else {
+
+        userButton.classList.add(
+            "active"
+        );
+
+        adminButton.classList.remove(
+            "active"
+        );
+
+        loginButton.textContent =
+            "Login as User";
+
+        loginMode.textContent =
+            "User access";
+
+        adminInfo.style.display =
+            "none";
+    }
+}
+
+
+document.getElementById(
+    "loginForm"
+).addEventListener(
+    "submit",
+    login
+);
+
+
+async function login(event) {
+
+    event.preventDefault();
+
+
+    const username =
+        document.getElementById(
+            "username"
+        ).value.trim();
+
+
+    const password =
+        document.getElementById(
+            "password"
+        ).value;
+
+
+    const loginButton =
+        document.getElementById(
+            "loginButton"
+        );
+
+
+    if (!username || !password) {
+
+        showError(
+            "Username and password are required."
+        );
+
+        return;
+    }
+
+
+    loginButton.disabled =
+        true;
+
+    loginButton.textContent =
+        "Logging in...";
+
+
+    try {
+
+        if (loginType === "admin") {
+
+            const response =
+                await fetch(
+                    "/api/admin-login/",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type":
+                                "application/json",
+
+                            "X-CSRFToken":
+                                getCSRFToken()
+                        },
+                        credentials:
+                            "same-origin",
+                        body:
+                            JSON.stringify({
+                                username:
+                                    username,
+
+                                password:
+                                    password
+                            })
+                    }
+                );
+
+
+            const data =
+                await response.json();
+
+
+            if (!response.ok) {
+
+                showError(
+                    data.error ||
+                    "Invalid administrator credentials."
+                );
+
+                loginButton.disabled =
+                    false;
+
+                loginButton.textContent =
+                    "Login as Admin";
+
+                return;
+            }
+
+
+            showSuccess(
+                "Admin login successful. Opening admin panel..."
+            );
+
+
+            setTimeout(
+                function() {
+
+                    window.location.href =
+                        "/admin/";
+
+                },
+                500
+            );
+
+            return;
+        }
+
+
+        const response =
+            await fetch(
+                "/api/v1/auth/login/",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body:
+                        JSON.stringify({
+                            username:
+                                username,
+
+                            password:
+                                password
+                        })
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            showError(
+                data.detail ||
+                "Invalid username or password."
+            );
+
+            loginButton.disabled =
+                false;
+
+            loginButton.textContent =
+                "Login as User";
+
+            return;
+        }
+
+
+        localStorage.setItem(
+            "access_token",
+            data.access
+        );
+
+
+        localStorage.setItem(
+            "refresh_token",
+            data.refresh
+        );
+
+
+        showSuccess(
+            "Login successful. Opening dashboard..."
+        );
+
+
+        setTimeout(
+            function() {
+
+                window.location.href =
+                    "/dashboard/";
+
+            },
+            500
+        );
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        showError(
+            "Unable to connect to the server."
+        );
+
+
+        loginButton.disabled =
+            false;
+
+
+        if (loginType === "admin") {
+
+            loginButton.textContent =
+                "Login as Admin";
+
+        } else {
+
+            loginButton.textContent =
+                "Login as User";
+        }
+
+    }
+
+}
+
+</script>
+
+</body>
+
+</html>

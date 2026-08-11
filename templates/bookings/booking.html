@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Create Booking - LSA Service Booking</title>
+
+    <link rel="stylesheet"
+          href="/static/css/style.css">
+
+    <style>
+
+        .booking-container {
+            max-width: 850px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        .booking-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .booking-header h1 {
+            color: #ffd34d;
+            margin: 0;
+            font-size: 36px;
+        }
+
+        .back-button {
+            background: #333;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .booking-card {
+            background: #111;
+            border: 1px solid #292929;
+            border-radius: 12px;
+            padding: 35px;
+            box-shadow: 0 8px 25px rgba(0,0,0,.35);
+        }
+
+        .booking-card h2 {
+            color: white;
+            margin-top: 0;
+        }
+
+        .lsa-box {
+            background: #1c1c1c;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            color: #ddd;
+        }
+
+        .lsa-box strong {
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #ddd;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .form-group input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 14px;
+            background: #222;
+            color: white;
+            border: 1px solid #444;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #4f9bc0;
+        }
+
+        .confirm-button {
+            width: 100%;
+            padding: 15px;
+            background: #4f9bc0;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .confirm-button:hover {
+            background: #4389ab;
+        }
+
+        .confirm-button:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 7px;
+            display: none;
+        }
+
+        .success {
+            display: block;
+            background: #123f2a;
+            color: #4ade80;
+        }
+
+        .error {
+            display: block;
+            background: #4a1616;
+            color: #ff8a8a;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+
+
+<main class="booking-container">
+
+    <div class="booking-header">
+
+        <h1>
+            Create Booking
+        </h1>
+
+        <button
+            class="back-button"
+            onclick="goToSearch()"
+        >
+            ← Back
+        </button>
+
+    </div>
+
+    <div class="booking-card">
+
+        <h2>
+            Book Learning Support Assistant
+        </h2>
+
+        <div
+            id="lsaBox"
+            class="lsa-box"
+        >
+            Loading LSA information...
+        </div>
+
+        <div
+            id="message"
+            class="message"
+        ></div>
+
+        <form id="bookingForm">
+
+            <div class="form-group">
+
+                <label for="start_time">
+                    Start Date & Time
+                </label>
+
+                <input
+                    type="datetime-local"
+                    id="start_time"
+                    required
+                >
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="end_time">
+                    End Date & Time
+                </label>
+
+                <input
+                    type="datetime-local"
+                    id="end_time"
+                    required
+                >
+
+            </div>
+
+            <button
+                type="submit"
+                id="confirmButton"
+                class="confirm-button"
+            >
+                Confirm Booking
+            </button>
+
+        </form>
+
+    </div>
+
+</main>
+
+<script>
+
+const lsaId =
+    localStorage.getItem(
+        "selected_lsa_id"
+    );
+
+
+function logout() {
+
+    localStorage.removeItem(
+        "access_token"
+    );
+
+    localStorage.removeItem(
+        "refresh_token"
+    );
+
+    localStorage.removeItem(
+        "selected_lsa_id"
+    );
+
+    window.location.href =
+        "/login/";
+
+}
+
+
+function goToSearch() {
+
+    window.location.href =
+        "/lsa-search/";
+
+}
+
+
+function showMessage(
+    text,
+    type
+) {
+
+    const message =
+        document.getElementById(
+            "message"
+        );
+
+    message.textContent =
+        text;
+
+    message.className =
+        "message " + type;
+
+}
+
+
+async function loadLSA() {
+
+    const token =
+        localStorage.getItem(
+            "access_token"
+        );
+
+    const lsaBox =
+        document.getElementById(
+            "lsaBox"
+        );
+
+
+    if (!token) {
+
+        window.location.href =
+            "/login/";
+
+        return;
+
+    }
+
+
+    if (!lsaId) {
+
+        lsaBox.innerHTML =
+            "No LSA selected.";
+
+        return;
+
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/api/v1/lsas/search/",
+                {
+                    method: "GET",
+
+                    headers: {
+                        "Authorization":
+                            "Bearer " + token,
+
+                        "Content-Type":
+                            "application/json"
+                    }
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (
+            response.status === 401 ||
+            response.status === 403
+        ) {
+
+            localStorage.removeItem(
+                "access_token"
+            );
+
+            localStorage.removeItem(
+                "refresh_token"
+            );
+
+            window.location.href =
+                "/login/";
+
+            return;
+
+        }
+
+
+        let results =
+            data;
+
+
+        if (
+            data &&
+            Array.isArray(data.results)
+        ) {
+
+            results =
+                data.results;
+
+        }
+
+
+        const lsa =
+            Array.isArray(results)
+                ? results.find(
+                    function(item) {
+
+                        return String(item.id) ===
+                            String(lsaId);
+
+                    }
+                )
+                : null;
+
+
+        if (!lsa) {
+
+            lsaBox.innerHTML =
+                "Selected LSA could not be found.";
+
+            return;
+
+        }
+
+
+        const skills =
+            Array.isArray(lsa.skills)
+                ? lsa.skills.join(", ")
+                : lsa.skills || "N/A";
+
+
+        lsaBox.innerHTML = `
+
+            <strong>
+                ${lsa.name || "LSA"}
+            </strong>
+
+            <br>
+
+            Email:
+            ${lsa.email || "N/A"}
+
+            <br>
+
+            Skills:
+            ${skills}
+
+            <br>
+
+            Hourly Rate:
+            ₹${lsa.hourly_rate || "0"}
+
+        `;
+
+
+    } catch (error) {
+
+        lsaBox.innerHTML =
+            "Unable to load LSA information.";
+
+    }
+
+}
+
+
+document
+    .getElementById("bookingForm")
+    .addEventListener(
+        "submit",
+        async function(event) {
+
+            event.preventDefault();
+
+
+            const token =
+                localStorage.getItem(
+                    "access_token"
+                );
+
+
+            if (!token) {
+
+                window.location.href =
+                    "/login/";
+
+                return;
+
+            }
+
+
+            if (!lsaId) {
+
+                showMessage(
+                    "Please select an LSA first.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+
+            const startInput =
+                document.getElementById(
+                    "start_time"
+                );
+
+
+            const endInput =
+                document.getElementById(
+                    "end_time"
+                );
+
+
+            const startValue =
+                startInput.value;
+
+
+            const endValue =
+                endInput.value;
+
+
+            if (!startValue || !endValue) {
+
+                showMessage(
+                    "Please select both start and end time.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+
+            const startDate =
+                new Date(startValue);
+
+
+            const endDate =
+                new Date(endValue);
+
+
+            if (
+                isNaN(startDate.getTime()) ||
+                isNaN(endDate.getTime())
+            ) {
+
+                showMessage(
+                    "Please enter valid dates.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+
+            if (
+                endDate <= startDate
+            ) {
+
+                showMessage(
+                    "End time must be after start time.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+
+            const confirmButton =
+                document.getElementById(
+                    "confirmButton"
+                );
+
+
+            confirmButton.disabled =
+                true;
+
+
+            confirmButton.textContent =
+                "Creating Booking...";
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        "/api/v1/bookings/",
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "Authorization":
+                                    "Bearer " + token,
+
+                                "Content-Type":
+                                    "application/json"
+                            },
+
+                            body: JSON.stringify({
+
+                                lsa: lsaId,
+
+                                start_time:
+                                    startDate.toISOString(),
+
+                                end_time:
+                                    endDate.toISOString()
+
+                            })
+                        }
+                    );
+
+
+                let data = {};
+
+
+                try {
+
+                    data =
+                        await response.json();
+
+                } catch (error) {
+
+                    data = {};
+
+                }
+
+
+                if (
+                    response.status === 401 ||
+                    response.status === 403
+                ) {
+
+                    localStorage.removeItem(
+                        "access_token"
+                    );
+
+                    localStorage.removeItem(
+                        "refresh_token"
+                    );
+
+                    window.location.href =
+                        "/login/";
+
+                    return;
+
+                }
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        data.error ||
+                        data.detail ||
+                        "Unable to create booking."
+                    );
+
+                }
+
+
+                showMessage(
+                    "Booking created successfully. Redirecting...",
+                    "success"
+                );
+
+
+                localStorage.setItem(
+                    "last_booking_id",
+                    data.booking_id
+                );
+
+
+                setTimeout(
+                    function() {
+
+                        window.location.href =
+                            "/my-bookings/";
+
+                    },
+                    800
+                );
+
+
+            } catch (error) {
+
+                showMessage(
+                    error.message ||
+                    "Unable to create booking.",
+                    "error"
+                );
+
+
+                confirmButton.disabled =
+                    false;
+
+
+                confirmButton.textContent =
+                    "Confirm Booking";
+
+            }
+
+        }
+    );
+
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function() {
+
+        loadLSA();
+
+    }
+);
+
+</script>
+
+</body>
+
+</html>

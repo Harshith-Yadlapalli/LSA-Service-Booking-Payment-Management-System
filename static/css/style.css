@@ -1,0 +1,186 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+
+body {
+    min-height: 100vh;
+    background: #1f1f1f;
+    color: #ffffff;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+
+.dashboard-container {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 55px 48px 70px;
+}
+
+
+.dashboard-container h1 {
+    color: #ffd34f;
+    font-size: 34px;
+    font-weight: 700;
+    margin-bottom: 25px;
+}
+
+
+.dashboard-subtitle {
+    color: #dddddd;
+    font-size: 17px;
+    line-height: 1.6;
+    margin-bottom: 38px;
+}
+
+
+.dashboard-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+
+.dashboard-card {
+    background: #101010;
+    border-radius: 10px;
+    padding: 30px;
+    min-height: 282px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
+}
+
+
+.dashboard-card:hover {
+    transform: translateY(-3px);
+    transition: 0.2s ease;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+
+.card-icon {
+    font-size: 34px;
+    margin-bottom: 18px;
+}
+
+
+.dashboard-card h2 {
+    color: #ffffff;
+    font-size: 25px;
+    font-weight: 700;
+    margin-bottom: 22px;
+}
+
+
+.dashboard-card p {
+    color: #dddddd;
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 28px;
+    max-width: 600px;
+}
+
+
+.dashboard-card button {
+    background: #4d94b4;
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    padding: 12px 24px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    min-width: 130px;
+}
+
+
+.dashboard-card button:hover {
+    background: #5da6c6;
+}
+
+
+.dashboard-card button:active {
+    transform: scale(0.98);
+}
+
+
+@media (max-width: 900px) {
+
+    .dashboard-container {
+        padding: 40px 25px 50px;
+    }
+
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+
+@media (max-width: 600px) {
+
+    .dashboard-container {
+        padding: 30px 18px 40px;
+    }
+
+
+    .dashboard-container h1 {
+        font-size: 28px;
+    }
+
+
+    .dashboard-subtitle {
+        font-size: 15px;
+    }
+
+
+    .dashboard-card {
+        padding: 25px;
+    }
+
+
+    .dashboard-card h2 {
+        font-size: 22px;
+    }
+    .signup-section {
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #292929;
+    text-align: center;
+}
+
+.signup-title {
+    color: #888;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.signup-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.signup-button {
+    flex: 1;
+    padding: 11px 8px;
+    border: 1px solid #444;
+    border-radius: 7px;
+    background: #222;
+    color: #ddd;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.signup-button:hover {
+    background: #4f9bc0;
+    border-color: #4f9bc0;
+    color: white;
+}
+
+}

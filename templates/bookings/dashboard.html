@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>LSA Service Booking & Payment Management System</title>
+
+    <link
+        rel="stylesheet"
+        href="/static/css/style.css"
+    >
+
+    <style>
+
+        .dashboard-page {
+            min-height: 100vh;
+            position: relative;
+        }
+
+        .dashboard-topbar {
+            width: 100%;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 20px 30px;
+            box-sizing: border-box;
+        }
+
+        .logout-button {
+            background: #b91c1c;
+            color: white;
+            border: none;
+            padding: 11px 22px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .logout-button:hover {
+            background: #dc2626;
+        }
+
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 24px 50px;
+        }
+
+        .dashboard-container h1 {
+            text-align: center;
+        }
+
+        .dashboard-subtitle {
+            text-align: center;
+        }
+
+        .dashboard-grid {
+            margin-top: 35px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="dashboard-page">
+
+    <div class="dashboard-topbar">
+
+        <button
+            class="logout-button"
+            onclick="logout()"
+        >
+            Logout
+        </button>
+
+    </div>
+
+
+    <div class="dashboard-container">
+
+        <h1>
+            Welcome to LSA Service Booking
+        </h1>
+
+        <p class="dashboard-subtitle">
+            Find Learning Support Assistants,
+            book services and manage your payments.
+        </p>
+
+
+        <div class="dashboard-grid">
+
+
+            <div class="dashboard-card">
+
+                <div class="card-icon">
+                    🔎
+                </div>
+
+                <h2>
+                    Search LSA
+                </h2>
+
+                <p>
+                    Find suitable Learning Support
+                    Assistants based on skills and
+                    hourly rate.
+                </p>
+
+                <button
+                    onclick="goToSearch()"
+                >
+                    Search LSA
+                </button>
+
+            </div>
+
+
+            <div class="dashboard-card">
+
+                <div class="card-icon">
+                    🗓️
+                </div>
+
+                <h2>
+                    Book a Service
+                </h2>
+
+                <p>
+                    Create a booking by selecting
+                    an LSA and your required time.
+                </p>
+
+                <button
+                    onclick="goToBooking()"
+                >
+                    Create Booking
+                </button>
+
+            </div>
+
+
+            <div class="dashboard-card">
+
+                <div class="card-icon">
+                    💳
+                </div>
+
+                <h2>
+                    Payments
+                </h2>
+
+                <p>
+                    Make payments and view your
+                    payment information.
+                </p>
+
+                <button
+                    onclick="goToPayment()"
+                >
+                    Make Payment
+                </button>
+
+            </div>
+
+
+            <div class="dashboard-card">
+
+                <div class="card-icon">
+                    📋
+                </div>
+
+                <h2>
+                    My Bookings
+                </h2>
+
+                <p>
+                    View your booking requests
+                    and their current status.
+                </p>
+
+                <button
+                    onclick="goToBookings()"
+                >
+                    View Bookings
+                </button>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+function goToSearch() {
+
+    window.location.href =
+        "/lsa-search/";
+
+}
+
+
+function goToBooking() {
+
+    window.location.href =
+        "/booking-page/";
+
+}
+
+
+function goToPayment() {
+
+    window.location.href =
+        "/payment-page/";
+
+}
+
+
+function goToBookings() {
+
+    window.location.href =
+        "/my-bookings/";
+
+}
+
+
+function logout() {
+
+    localStorage.removeItem(
+        "access_token"
+    );
+
+    localStorage.removeItem(
+        "refresh_token"
+    );
+
+    localStorage.removeItem(
+        "selected_lsa_id"
+    );
+
+    localStorage.removeItem(
+        "last_booking_id"
+    );
+
+    window.location.href =
+        "/login/";
+
+}
+
+</script>
+
+</body>
+
+</html>

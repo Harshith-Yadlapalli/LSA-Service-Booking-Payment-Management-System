@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>LSA Service Booking - Admin Signup</title>
+
+<style>
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #1f1f1f;
+    font-family: Arial, sans-serif;
+}
+
+.signup-card {
+    width: 100%;
+    max-width: 430px;
+    background: #111;
+    border: 1px solid #292929;
+    border-radius: 14px;
+    padding: 38px;
+    box-sizing: border-box;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.4);
+}
+
+h1 {
+    text-align: center;
+    color: #ffd34d;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #aaa;
+    margin-bottom: 30px;
+}
+
+h2 {
+    color: white;
+}
+
+.admin-warning {
+    background: #2b2110;
+    border: 1px solid #5a4517;
+    color: #ffd34d;
+    padding: 13px;
+    border-radius: 7px;
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+label {
+    display: block;
+    color: white;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px;
+    margin-bottom: 18px;
+    background: #222;
+    border: 1px solid #444;
+    border-radius: 6px;
+    color: white;
+    font-size: 15px;
+}
+
+input:focus {
+    outline: none;
+    border-color: #4f9bc0;
+}
+
+button {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 7px;
+    background: #4f9bc0;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #4389ab;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.message {
+    display: none;
+    margin-bottom: 18px;
+    padding: 12px;
+    border-radius: 7px;
+}
+
+.login-link {
+    text-align: center;
+    margin-top: 20px;
+    color: #888;
+}
+
+.login-link a {
+    color: #4f9bc0;
+    text-decoration: none;
+}
+
+.login-link a:hover {
+    text-decoration: underline;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="signup-card">
+
+    <h1>
+        LSA Service Booking
+    </h1>
+
+    <div class="subtitle">
+        Administrator Account
+    </div>
+
+    <h2>
+        Admin Signup
+    </h2>
+
+    <div class="admin-warning">
+        Administrator accounts have access to the Django
+        administration panel. Use this only for authorized
+        administrators.
+    </div>
+
+    <div
+        id="message"
+        class="message"
+    ></div>
+
+    <form id="adminSignupForm">
+        {% csrf_token %}
+
+        <label for="username">
+            Admin Username
+        </label>
+
+        <input
+            type="text"
+            id="username"
+            placeholder="Enter admin username"
+            required
+        >
+
+        <label for="email">
+            Email
+        </label>
+
+        <input
+            type="email"
+            id="email"
+            placeholder="Enter admin email"
+            required
+        >
+
+        <label for="password">
+            Password
+        </label>
+
+        <input
+            type="password"
+            id="password"
+            placeholder="Minimum 8 characters"
+            required
+        >
+
+        <label for="confirmPassword">
+            Confirm Password
+        </label>
+
+        <input
+            type="password"
+            id="confirmPassword"
+            placeholder="Confirm password"
+            required
+        >
+
+        <button
+            type="submit"
+            id="adminSignupButton"
+        >
+            Create Administrator
+        </button>
+
+    </form>
+
+    <div class="login-link">
+
+        Already have an account?
+
+        <a href="/login/">
+            Login
+        </a>
+
+    </div>
+
+</div>
+
+<script>
+
+document
+    .getElementById("adminSignupForm")
+    .addEventListener(
+        "submit",
+        async function(event) {
+
+            event.preventDefault();
+
+            const username =
+                document
+                    .getElementById("username")
+                    .value
+                    .trim();
+
+            const email =
+                document
+                    .getElementById("email")
+                    .value
+                    .trim();
+
+            const password =
+                document
+                    .getElementById("password")
+                    .value;
+
+            const confirmPassword =
+                document
+                    .getElementById("confirmPassword")
+                    .value;
+
+            const message =
+                document.getElementById("message");
+
+            const button =
+                document.getElementById(
+                    "adminSignupButton"
+                );
+
+            message.style.display = "none";
+
+            if (password !== confirmPassword) {
+
+                message.style.display = "block";
+                message.style.background = "#4a1616";
+                message.style.color = "#ff8a8a";
+
+                message.textContent =
+                    "Passwords do not match.";
+
+                return;
+            }
+
+            if (password.length < 8) {
+
+                message.style.display = "block";
+                message.style.background = "#4a1616";
+                message.style.color = "#ff8a8a";
+
+                message.textContent =
+                    "Password must contain at least 8 characters.";
+
+                return;
+            }
+
+            button.disabled = true;
+            button.textContent =
+                "Creating Administrator...";
+
+            try {
+
+                const response =
+                    await fetch(
+                        "/api/admin-signup/",
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type":
+                                    "application/json",
+
+                                "X-CSRFToken":
+                                    getCSRFToken(),
+                            },
+
+                            credentials:
+                                "same-origin",
+
+                            body: JSON.stringify({
+                                username: username,
+                                email: email,
+                                password: password,
+                                confirm_password:
+                                    confirmPassword
+                            })
+                        }
+                    );
+
+                const data =
+                    await response.json();
+
+                if (response.ok) {
+
+                    message.style.display = "block";
+                    message.style.background = "#163d24";
+                    message.style.color = "#7ee2a8";
+
+                    message.textContent =
+                        "Administrator account created successfully.";
+
+                    setTimeout(
+                        function() {
+                            window.location.href =
+                                "/login/";
+                        },
+                        1200
+                    );
+
+                } else {
+
+                    message.style.display = "block";
+                    message.style.background = "#4a1616";
+                    message.style.color = "#ff8a8a";
+
+                    message.textContent =
+                        data.error ||
+                        data.detail ||
+                        "Admin signup failed.";
+
+                    button.disabled = false;
+                    button.textContent =
+                        "Create Administrator";
+                }
+
+            } catch (error) {
+
+                message.style.display = "block";
+                message.style.background = "#4a1616";
+                message.style.color = "#ff8a8a";
+
+                message.textContent =
+                    "Unable to connect to server.";
+
+                button.disabled = false;
+                button.textContent =
+                    "Create Administrator";
+            }
+
+        }
+    );
+
+function getCSRFToken() {
+    const csrfInput = document.querySelector(
+        '[name="csrfmiddlewaretoken"]'
+    );
+
+    if (csrfInput) {
+        return csrfInput.value;
+    }
+
+    const cookies = document.cookie.split(";");
+
+    for (let cookie of cookies) {
+        cookie = cookie.trim();
+
+        if (cookie.startsWith("csrftoken=")) {
+            return decodeURIComponent(
+                cookie.substring("csrftoken=".length)
+            );
+        }
+    }
+
+    return "";
+}
+
+</script>
+
+</body>
+
+</html>

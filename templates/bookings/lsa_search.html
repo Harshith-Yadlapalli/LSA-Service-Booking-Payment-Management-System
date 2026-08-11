@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Search LSA - LSA Service Booking</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <style>
+        .page-container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 40px 24px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            color: #ffd34d;
+            margin: 0;
+        }
+
+        .back-button {
+            background: #333;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .search-panel {
+            background: #111;
+            border: 1px solid #292929;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #ddd;
+            margin-bottom: 8px;
+        }
+
+        .form-group input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px;
+            background: #222;
+            border: 1px solid #444;
+            border-radius: 6px;
+            color: white;
+        }
+
+        .search-button {
+            margin-top: 20px;
+            padding: 13px 25px;
+            background: #4f9bc0;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .search-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .card {
+            background: #111;
+            border: 1px solid #292929;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,.3);
+        }
+
+        .card h2 {
+            color: #ffd34d;
+            margin-top: 0;
+        }
+
+        .card p {
+            color: #ccc;
+            line-height: 1.7;
+        }
+
+        .book-button {
+            width: 100%;
+            margin-top: 15px;
+            padding: 13px;
+            background: #4f9bc0;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .book-button:hover {
+            background: #4389ab;
+        }
+
+        .message {
+            color: #aaa;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .error-message {
+            color: #ff8a8a;
+            background: #4a1616;
+            border-radius: 7px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        @media (max-width: 700px) {
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="page-container">
+
+    <div class="page-header">
+        <h1>Search Learning Support Assistants</h1>
+
+        <button
+            class="back-button"
+            type="button"
+            onclick="goToDashboard()"
+        >
+            ← Dashboard
+        </button>
+    </div>
+
+    <div class="search-panel">
+
+        <form id="searchForm">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="skill">
+                        Skill
+                    </label>
+
+                    <input
+                        type="text"
+                        id="skill"
+                        placeholder="Enter skill"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="min_rate">
+                        Minimum Rate
+                    </label>
+
+                    <input
+                        type="number"
+                        id="min_rate"
+                        placeholder="Minimum"
+                        min="0"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="max_rate">
+                        Maximum Rate
+                    </label>
+
+                    <input
+                        type="number"
+                        id="max_rate"
+                        placeholder="Maximum"
+                        min="0"
+                    >
+                </div>
+
+            </div>
+
+            <button
+                type="submit"
+                class="search-button"
+                id="searchButton"
+            >
+                Search LSA
+            </button>
+
+        </form>
+
+    </div>
+
+    <div id="results" class="results">
+
+        <div class="message">
+            Search for an LSA to see results.
+        </div>
+
+    </div>
+
+</main>
+
+<script>
+
+function goToDashboard() {
+    window.location.href = "/dashboard/";
+}
+
+function logout() {
+    localStorage.removeItem("access_token");
+    localStorage.removeItem("refresh_token");
+    localStorage.removeItem("selected_lsa_id");
+    window.location.href = "/login/";
+}
+
+document
+    .getElementById("searchForm")
+    .addEventListener(
+        "submit",
+        async function(event) {
+
+            event.preventDefault();
+
+            const token =
+                localStorage.getItem("access_token");
+
+            const results =
+                document.getElementById("results");
+
+            const searchButton =
+                document.getElementById("searchButton");
+
+            if (!token) {
+                window.location.href = "/login/";
+                return;
+            }
+
+            const skill =
+                document
+                    .getElementById("skill")
+                    .value
+                    .trim();
+
+            const minRate =
+                document
+                    .getElementById("min_rate")
+                    .value;
+
+            const maxRate =
+                document
+                    .getElementById("max_rate")
+                    .value;
+
+            const params =
+                new URLSearchParams();
+
+            if (skill) {
+                params.append(
+                    "skill",
+                    skill
+                );
+            }
+
+            if (minRate) {
+                params.append(
+                    "min_rate",
+                    minRate
+                );
+            }
+
+            if (maxRate) {
+                params.append(
+                    "max_rate",
+                    maxRate
+                );
+            }
+
+           let url = "/api/v1/lsas/search/";
+
+if (params.toString()) {
+    url += "?" + params.toString();
+}    
+
+            searchButton.disabled = true;
+            searchButton.textContent = "Searching...";
+
+            results.innerHTML = `
+                <div class="message">
+                    Searching for LSAs...
+                </div>
+            `;
+
+            try {
+
+                const response =
+                    await fetch(
+                        url,
+                        {
+                            method: "GET",
+                            headers: {
+                                "Authorization":
+                                    "Bearer " + token,
+
+                                "Content-Type":
+                                    "application/json"
+                            }
+                        }
+                    );
+
+                const contentType =
+                    response.headers.get("content-type") || "";
+
+                if (
+                    response.status === 401 ||
+                    response.status === 403
+                ) {
+
+                    localStorage.removeItem(
+                        "access_token"
+                    );
+
+                    localStorage.removeItem(
+                        "refresh_token"
+                    );
+
+                    window.location.href =
+                        "/login/";
+
+                    return;
+                }
+
+                if (!contentType.includes("application/json")) {
+
+                    results.innerHTML = `
+                        <div class="error-message">
+                            Server returned an invalid response.
+                            Please check the LSA search API.
+                        </div>
+                    `;
+
+                    return;
+                }
+
+                const data =
+                    await response.json();
+
+                if (!response.ok) {
+
+                    results.innerHTML = `
+                        <div class="error-message">
+                            ${
+                                data.detail ||
+                                data.error ||
+                                "Unable to search LSA profiles."
+                            }
+                        </div>
+                    `;
+
+                    return;
+                }
+
+                displayResults(data);
+
+            } catch (error) {
+
+                results.innerHTML = `
+                    <div class="error-message">
+                        Unable to connect to server.
+                    </div>
+                `;
+
+            } finally {
+
+                searchButton.disabled = false;
+                searchButton.textContent = "Search LSA";
+
+            }
+
+        }
+    );
+
+function displayResults(data) {
+
+    const container =
+        document.getElementById("results");
+
+    container.innerHTML = "";
+
+    let results = data;
+
+    if (
+        data &&
+        Array.isArray(data.results)
+    ) {
+        results = data.results;
+    }
+
+    if (
+        !Array.isArray(results) ||
+        results.length === 0
+    ) {
+
+        container.innerHTML = `
+            <div class="message">
+                No LSA profiles found.
+            </div>
+        `;
+
+        return;
+    }
+
+    results.forEach(
+        function(lsa) {
+
+            const card =
+                document.createElement("div");
+
+            card.className = "card";
+
+            const skills =
+                Array.isArray(lsa.skills)
+                    ? lsa.skills.join(", ")
+                    : lsa.skills || "";
+
+            card.innerHTML = `
+                <h2>
+                    ${lsa.name || "LSA"}
+                </h2>
+
+                <p>
+                    <strong>Email:</strong>
+                    ${lsa.email || "N/A"}
+                </p>
+
+                <p>
+                    <strong>Skills:</strong>
+                    ${skills || "N/A"}
+                </p>
+
+                <p>
+                    <strong>Hourly Rate:</strong>
+                    ₹${lsa.hourly_rate || "0"}
+                </p>
+
+                <button
+                    class="book-button"
+                    type="button"
+                    onclick="bookLSA(${lsa.id})"
+                >
+                    Book Now
+                </button>
+            `;
+
+            container.appendChild(card);
+
+        }
+    );
+
+}
+
+function bookLSA(lsaId) {
+
+    localStorage.setItem(
+        "selected_lsa_id",
+        lsaId
+    );
+
+    window.location.href =
+        "/booking-page/";
+
+}
+
+</script>
+
+</body>
+</html>

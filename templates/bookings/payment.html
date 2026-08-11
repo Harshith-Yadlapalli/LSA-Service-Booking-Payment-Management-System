@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Make Payment - LSA Service Booking</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <style>
+        .payment-container {
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .page-header h1 {
+            margin: 0;
+            color: #ffd34d;
+            font-size: 36px;
+        }
+
+        .back-button {
+            background: #333;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .back-button:hover {
+            background: #444;
+        }
+
+        .payment-card {
+            background: #111;
+            border: 1px solid #292929;
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
+        }
+
+        .payment-card h2 {
+            color: #fff;
+            margin-top: 0;
+            margin-bottom: 8px;
+        }
+
+        .payment-subtitle {
+            color: #aaa;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #fff;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .booking-select {
+            width: 100%;
+            padding: 14px;
+            border-radius: 6px;
+            border: 1px solid #444;
+            background: #222;
+            color: white;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+
+        .booking-details {
+            background: #1d1d1d;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 22px;
+            margin-bottom: 25px;
+        }
+
+        .booking-details h3 {
+            color: #fff;
+            margin-top: 0;
+            margin-bottom: 18px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 8px 0;
+            color: #ddd;
+        }
+
+        .detail-row strong {
+            color: #fff;
+        }
+
+        .amount-box {
+            background: #1d1d1d;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 22px;
+            margin-bottom: 25px;
+        }
+
+        .amount-label {
+            color: #aaa;
+            margin-bottom: 8px;
+        }
+
+        .amount {
+            color: #ffd34d;
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .pay-button {
+            width: 100%;
+            background: #4f9bc0;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .pay-button:hover {
+            background: #4389ab;
+        }
+
+        .pay-button:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+
+        .message {
+            margin-top: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .error-message {
+            background: #4a1616;
+            color: #ff8a8a;
+        }
+
+        .success-message {
+            background: #123f2a;
+            color: #4ade80;
+        }
+
+        .loading {
+            text-align: center;
+            color: #aaa;
+            padding: 30px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="payment-container">
+
+    <div class="page-header">
+
+        <h1>Make Payment</h1>
+
+        <button
+            class="back-button"
+            onclick="goToDashboard()"
+        >
+            ← Back to Dashboard
+        </button>
+
+    </div>
+
+    <div class="payment-card">
+
+        <h2>Complete Your Payment</h2>
+
+        <p class="payment-subtitle">
+            Select a booking and make the payment for your service.
+        </p>
+
+        <div class="form-group">
+
+            <label for="bookingSelect">
+                Select Booking
+            </label>
+
+            <select
+                id="bookingSelect"
+                class="booking-select"
+                onchange="selectBooking()"
+            >
+                <option value="">
+                    Loading bookings...
+                </option>
+            </select>
+
+        </div>
+
+        <div
+            id="bookingDetails"
+            class="booking-details"
+            style="display:none;"
+        >
+
+            <h3 id="bookingTitle">
+                Booking
+            </h3>
+
+            <div class="detail-row">
+                <span>LSA ID</span>
+                <strong id="lsaId">-</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Start</span>
+                <strong id="startTime">-</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>End</span>
+                <strong id="endTime">-</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Status</span>
+                <strong id="bookingStatus">-</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Hourly Rate</span>
+                <strong id="hourlyRate">-</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Duration</span>
+                <strong id="duration">-</strong>
+            </div>
+
+        </div>
+
+        <div
+            id="amountBox"
+            class="amount-box"
+            style="display:none;"
+        >
+
+            <div class="amount-label">
+                Payment Amount
+            </div>
+
+            <div
+                id="paymentAmount"
+                class="amount"
+            >
+                ₹0.00
+            </div>
+
+        </div>
+
+        <button
+            id="payButton"
+            class="pay-button"
+            onclick="makePayment()"
+            disabled
+        >
+            Pay Now
+        </button>
+
+        <div
+            id="errorMessage"
+            class="message error-message"
+        ></div>
+
+        <div
+            id="successMessage"
+            class="message success-message"
+        ></div>
+
+    </div>
+
+</div>
+
+<script>
+
+let bookings = [];
+let selectedBooking = null;
+let calculatedAmount = 0;
+
+function getToken() {
+
+    return localStorage.getItem("access_token");
+
+}
+
+function goToDashboard() {
+
+    window.location.href = "/dashboard/";
+
+}
+
+function showError(message) {
+
+    const error = document.getElementById("errorMessage");
+
+    error.textContent = message;
+
+    error.style.display = "block";
+
+    document.getElementById("successMessage").style.display = "none";
+
+}
+
+function showSuccess(message) {
+
+    const success = document.getElementById("successMessage");
+
+    success.textContent = message;
+
+    success.style.display = "block";
+
+    document.getElementById("errorMessage").style.display = "none";
+
+}
+
+async function loadBookings() {
+
+    const token = getToken();
+
+    if (!token) {
+
+        window.location.href = "/login/";
+
+        return;
+
+    }
+
+    try {
+
+        const response = await fetch(
+            "/api/v1/bookings/my/",
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token,
+                    "Content-Type": "application/json"
+                }
+            }
+        );
+
+        if (response.status === 401) {
+
+            localStorage.removeItem("access_token");
+
+            window.location.href = "/login/";
+
+            return;
+
+        }
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.detail ||
+                data.error ||
+                "Unable to load bookings."
+            );
+
+        }
+
+        bookings = Array.isArray(data)
+            ? data
+            : data.results || [];
+
+        const select =
+            document.getElementById("bookingSelect");
+
+        select.innerHTML = "";
+
+        if (bookings.length === 0) {
+
+            select.innerHTML = `
+                <option value="">
+                    No bookings available
+                </option>
+            `;
+
+            return;
+
+        }
+
+        const defaultOption =
+            document.createElement("option");
+
+        defaultOption.value = "";
+
+        defaultOption.textContent =
+            "Select a booking";
+
+        select.appendChild(defaultOption);
+
+        bookings.forEach(function(booking) {
+
+            const option =
+                document.createElement("option");
+
+            option.value = booking.id;
+
+            option.textContent =
+                "Booking #" +
+                booking.id +
+                " - " +
+                booking.status;
+
+            select.appendChild(option);
+
+        });
+
+    } catch (error) {
+
+        showError(error.message);
+
+    }
+
+}
+
+async function selectBooking() {
+
+    const select =
+        document.getElementById("bookingSelect");
+
+    const bookingId = select.value;
+
+    document.getElementById(
+        "bookingDetails"
+    ).style.display = "none";
+
+    document.getElementById(
+        "amountBox"
+    ).style.display = "none";
+
+    document.getElementById(
+        "payButton"
+    ).disabled = true;
+
+    calculatedAmount = 0;
+
+    if (!bookingId) {
+
+        return;
+
+    }
+
+    selectedBooking =
+        bookings.find(
+            booking =>
+                String(booking.id) ===
+                String(bookingId)
+        );
+
+    if (!selectedBooking) {
+
+        showError(
+            "Selected booking could not be found."
+        );
+
+        return;
+
+    }
+
+    document.getElementById(
+        "bookingDetails"
+    ).style.display = "block";
+
+    document.getElementById(
+        "bookingTitle"
+    ).textContent =
+        "Booking #" + selectedBooking.id;
+
+    document.getElementById(
+        "lsaId"
+    ).textContent =
+        selectedBooking.lsa || "-";
+
+    document.getElementById(
+        "startTime"
+    ).textContent =
+        selectedBooking.start_time || "-";
+
+    document.getElementById(
+        "endTime"
+    ).textContent =
+        selectedBooking.end_time || "-";
+
+    document.getElementById(
+        "bookingStatus"
+    ).textContent =
+        selectedBooking.status || "-";
+
+    await calculatePayment(
+        selectedBooking.id
+    );
+
+}
+
+async function calculatePayment(bookingId) {
+
+    const token = getToken();
+
+    if (!token) {
+
+        window.location.href = "/login/";
+
+        return;
+
+    }
+
+    try {
+
+        const response = await fetch(
+            "/api/v1/payments/calculate/?booking_id=" +
+            encodeURIComponent(bookingId),
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token,
+                    "Content-Type": "application/json"
+                }
+            }
+        );
+
+        if (response.status === 401) {
+
+            localStorage.removeItem("access_token");
+
+            window.location.href = "/login/";
+
+            return;
+
+        }
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.error ||
+                data.detail ||
+                "Unable to calculate payment."
+            );
+
+        }
+
+        const amount =
+            Number(data.amount);
+
+        calculatedAmount = amount;
+
+        document.getElementById(
+            "hourlyRate"
+        ).textContent =
+            "₹" +
+            Number(data.hourly_rate).toFixed(2) +
+            " / hour";
+
+        document.getElementById(
+            "duration"
+        ).textContent =
+            Number(data.duration_hours).toFixed(2) +
+            " hours";
+
+        document.getElementById(
+            "paymentAmount"
+        ).textContent =
+            "₹" +
+            amount.toFixed(2);
+
+        document.getElementById(
+            "amountBox"
+        ).style.display = "block";
+
+        document.getElementById(
+            "payButton"
+        ).disabled = false;
+
+        document.getElementById(
+            "errorMessage"
+        ).style.display = "none";
+
+    } catch (error) {
+
+        showError(error.message);
+
+    }
+
+}
+
+async function makePayment() {
+
+    if (!selectedBooking) {
+
+        showError(
+            "Please select a booking."
+        );
+
+        return;
+
+    }
+
+    if (calculatedAmount <= 0) {
+
+        showError(
+            "Payment amount must be greater than zero."
+        );
+
+        return;
+
+    }
+
+    const token = getToken();
+
+    if (!token) {
+
+        window.location.href = "/login/";
+
+        return;
+
+    }
+
+    const payButton =
+        document.getElementById("payButton");
+
+    payButton.disabled = true;
+
+    payButton.textContent =
+        "Processing Payment...";
+
+    try {
+
+        const response = await fetch(
+            "/api/v1/payments/",
+            {
+                method: "POST",
+                headers: {
+                    "Authorization": "Bearer " + token,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    booking_id: selectedBooking.id
+                })
+            }
+        );
+
+        if (response.status === 401) {
+
+            localStorage.removeItem("access_token");
+
+            window.location.href = "/login/";
+
+            return;
+
+        }
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.error ||
+                data.detail ||
+                "Payment failed."
+            );
+
+        }
+
+        showSuccess(
+            "Payment completed successfully. Booking confirmed."
+        );
+
+        payButton.textContent =
+            "Payment Successful";
+
+        setTimeout(
+            function() {
+
+                window.location.href =
+                    "/my-bookings/";
+
+            },
+            1500
+        );
+
+    } catch (error) {
+
+        showError(error.message);
+
+        payButton.disabled = false;
+
+        payButton.textContent =
+            "Pay Now";
+
+    }
+
+}
+
+loadBookings();
+
+</script>
+
+</body>
+</html>
