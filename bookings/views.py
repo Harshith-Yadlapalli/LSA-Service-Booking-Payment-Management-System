@@ -283,8 +283,16 @@ def signup_view(request):
 
 
 @api_view(["POST"])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def admin_signup_view(request):
+
+    if not request.user.is_superuser:
+        return Response(
+            {
+                "error": "Only administrators can create administrator accounts."
+            },
+            status=status.HTTP_403_FORBIDDEN
+        )
 
     username = request.data.get("username")
     email = request.data.get("email", "")
